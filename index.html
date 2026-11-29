@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宜蘭縣長選舉地圖</title>
+<meta name="description" content="115年宜蘭縣縣長選舉：林國漳與吳宗憲在各鄉鎮市、各村里的得票率、催票率、投票率互動地圖">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="pill">115 年 11 月 28 日投票</span>
+      <span class="pill pill-soft">宜蘭縣縣長選舉</span>
+    </div>
+    <h1>宜蘭縣長選舉 <span class="hl">互動地圖</span></h1>
+    <p class="lede">點地圖、拉選單，比一比林國漳與吳宗憲在 12 個鄉鎮市、237 個村里的得票。</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 候選人卡片 -->
+  <section class="cands" id="cands" aria-label="候選人全縣得票"></section>
+  <p class="note" id="noteMargin"></p>
+
+  <!-- 控制列 -->
+  <section class="controls card" aria-label="地圖設定">
+    <div class="ctl">
+      <label for="selArea">🔍 查看範圍</label>
+      <select id="selArea"></select>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label">🎨 地圖著色</span>
+      <div class="seg" id="segMode" role="radiogroup">
+        <button data-v="winner" class="on">領先者</button>
+        <button data-v="lin">林國漳</button>
+        <button data-v="wu">吳宗憲</button>
+        <button data-v="turnout">投票率</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label">🧮 計算方式</span>
+      <div class="seg" id="segCalc" role="radiogroup">
+        <button data-v="share" class="on">得票率</button>
+        <button data-v="mobil">催票率</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 地圖 + 側欄 -->
+  <section class="mapgrid">
+    <div class="card mapcard">
+      <div id="map" aria-label="宜蘭縣選舉地圖"></div>
+      <button class="backbtn" id="btnBack" hidden>← 回到全縣</button>
+      <div class="legend" id="legend"></div>
+      <label class="maptoggle"><input type="checkbox" id="chkLabels" checked> 顯示地名</label>
+    </div>
+    <aside class="card side" id="side"></aside>
+  </section>
+
+  <!-- 條狀圖 -->
+  <section class="card">
+    <div class="sec-head">
+      <div>
+        <h2 id="barTitle">各鄉鎮市得票比率</h2>
+        <p class="sub" id="barSub"></p>
+      </div>
+      <div class="ctl ctl-inline">
+        <label for="selSort">排序</label>
+        <select id="selSort">
+          <option value="default">依鄉鎮市／村里</option>
+          <option value="lin">林國漳 高→低</option>
+          <option value="wu">吳宗憲 高→低</option>
+          <option value="turnout">投票率 高→低</option>
+        </select>
+      </div>
+    </div>
+    <div class="barlegend" id="barLegend"></div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <!-- 亮點 -->
+  <section class="card">
+    <h2 id="hiTitle">小發現</h2>
+    <div class="highlights" id="highlights"></div>
+  </section>
+
+  <!-- 統計表 -->
+  <section class="card">
+    <div class="sec-head">
+      <div>
+        <h2 id="tblTitle">統計表</h2>
+        <p class="sub">點欄位標題可以排序。百分比皆以原始票數計算。</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </section>
+
+  <!-- 名詞小教室 -->
+  <section class="card teach">
+    <h2>📚 名詞小教室</h2>
+    <div class="teach-grid">
+      <div class="tcard">
+        <h3>得票率</h3>
+        <p class="formula">候選人得票數 ÷ 有效票數</p>
+        <p>在「有去投票、而且票有效」的人裡面，有多少比例投給他。<b>決定誰當選</b>看的就是這個。</p>
+      </div>
+      <div class="tcard">
+        <h3>催票率</h3>
+        <p class="formula">候選人得票數 ÷ 選舉人數</p>
+        <p>在「所有有投票權」的人裡面，有多少比例真的出門投給他。可以看出候選人<b>動員支持者</b>的能力。</p>
+      </div>
+      <div class="tcard">
+        <h3>投票率</h3>
+        <p class="formula">投票數 ÷ 選舉人數</p>
+        <p>有投票權的人裡面，有多少人去投票。兩位候選人的催票率加起來，會略低於投票率（差的是廢票與其他 3 位候選人）。</p>
+      </div>
+    </div>
+    <p class="tip">💡 試試看：把「計算方式」切到 <b>催票率</b>，下方條狀圖的總長度就會變成接近該區的投票率，空白的部分就是沒有去投票的人。</p>
+  </section>
+
+  <footer class="foot">
+    <p id="loNote"></p>
+    <p>※ 村里界圖資與本次選舉的村里編制略有出入：員山鄉金古村、金泰村，壯圍鄉壯六村、順和村、美間村（共 5 村，名稱後加＊）在村里界圖資中沒有對應範圍，地圖上未繪出，但仍列入條狀圖、統計表與鄉鎮市、全縣合計；圖資中的壯圍鄉忠孝村則在本次選舉資料中沒有對應村名，以斜線標示。另外，頭城鎮大溪里在行政上包含釣魚臺列嶼，因距離本島太遠，地圖中未繪出（不影響得票統計）。</p>
+    <p>資料來源：中央選舉委員會「115 年宜蘭縣縣市長選舉候選人在各投開票所得票數一覽表」（依 436 個投開票所資料加總至村里、鄉鎮市，並與中選會各鄉鎮市小計核對一致）；候選人照片取自候選人公開資料；鄉鎮市界、村里界為宜蘭縣鄉鎮市界、村里界圖資。</p>
+    <p>正式當選結果以中選會公告為準。</p>
+  </footer>
+</main>
+
+<div class="tip-float" id="tip" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data/data.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
